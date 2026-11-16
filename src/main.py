@@ -1,5 +1,6 @@
 import cv2
 import matplotlib.pyplot as plt
+from clahe import MyCLAHE
 
 img = cv2.imread("data/BG_0005.tif", cv2.IMREAD_GRAYSCALE)
 
@@ -24,15 +25,15 @@ axes[0, 0].set_title("Original")
 axes[0, 0].axis("off")
 
 for i, (clip_limit, tile_grid) in enumerate(configs):
-    clahe = cv2.createCLAHE(
-        clipLimit=clip_limit,
-        tileGridSize=tile_grid
-    )
+    
+    # my_clahe = MyCLAHE(clip_limit=clip_limit, tile_grid_size=tile_grid)
+    # my_result = my_clahe.apply(img)
 
-    result = clahe.apply(img)
+    opencv_clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid)
+    opencv_result = opencv_clahe.apply(img)
 
     ax = axes[(i + 1) // 3, (i + 1) % 3]
-    ax.imshow(result, cmap="gray")
+    ax.imshow(opencv_result, cmap="gray")
     ax.set_title(
         f"clipLimit={clip_limit}, tileGrid={tile_grid}"
     )
