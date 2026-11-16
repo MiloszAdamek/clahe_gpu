@@ -3,38 +3,40 @@ import matplotlib.pyplot as plt
 
 img = cv2.imread("data/BG_0005.tif", cv2.IMREAD_GRAYSCALE)
 
-clahe = cv2.createCLAHE(
-    clipLimit=2.0, 
-    tileGridSize=(8, 8)
-)
+if img is None:
+    raise FileNotFoundError("Image not found.")
 
-result = clahe.apply(img)
+configs = [
+    (1.0, (4, 4)),
+    (2.0, (4, 4)),
+    (4.0, (4, 4)),
+    (8.0, (4, 4)),
+    (2.0, (8, 8)),
+    (2.0, (16, 16)),
+    (4.0, (8, 8)),
+    (4.0, (16, 16)),
+]
 
-plt.figure(figsize=(12, 5))
+fig, axes = plt.subplots(3, 3, figsize=(15, 12))
 
-plt.subplot(1, 2, 1)
-plt.imshow(img, cmap="gray")
-plt.title("Original")
-plt.axis("off")
+axes[0, 0].imshow(img, cmap="gray")
+axes[0, 0].set_title("Original")
+axes[0, 0].axis("off")
 
-plt.subplot(1, 2, 2)
-plt.imshow(result, cmap="gray")
-plt.title("CLAHE")
-plt.axis("off")
+for i, (clip_limit, tile_grid) in enumerate(configs):
+    clahe = cv2.createCLAHE(
+        clipLimit=clip_limit,
+        tileGridSize=tile_grid
+    )
 
-plt.show()
+    result = clahe.apply(img)
 
-plt.figure(figsize=(12, 5))
+    ax = axes[(i + 1) // 3, (i + 1) % 3]
+    ax.imshow(result, cmap="gray")
+    ax.set_title(
+        f"clipLimit={clip_limit}, tileGrid={tile_grid}"
+    )
+    ax.axis("off")
 
-plt.hist(img.ravel(), bins=256, range=(0, 256),
-         alpha=0.5, label="Original")
-
-plt.hist(result.ravel(), bins=256, range=(0, 256),
-         alpha=0.5, label="CLAHE")
-
-plt.xlabel("Pixel intensity")
-plt.ylabel("Number of pixels")
-plt.title("Histogram comparison")
-plt.legend()
-plt.grid()
+plt.tight_layout()
 plt.show()
