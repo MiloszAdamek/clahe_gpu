@@ -21,6 +21,8 @@ clahe_gpu/
 ├── data/
 │   └── BG_0005.tif           # Obraz testowy 4576x3827 px
 ├── docs/research/            # Literatura i prezentacja zespołu
+├── scripts/
+│   └── colab_setup.sh        # Konfiguracja OpenCL na Google Colab
 └── requirements.txt
 ```
 
@@ -80,6 +82,18 @@ Szybki test z Pythona:
 
 ```bash
 python3 src/run_opencl.py --list-devices
+```
+
+### Google Colab (bez lokalnego GPU)
+
+Runtime z GPU (T4), token GitHub (classic, scope `repo`) w Colab Secrets jako `GITHUB_TOKEN`, potem w komórce notebooka:
+
+```python
+from google.colab import userdata
+token = userdata.get('GITHUB_TOKEN')
+!git clone https://{token}@github.com/MiloszAdamek/clahe_gpu.git
+%cd clahe_gpu
+!bash scripts/colab_setup.sh
 ```
 
 ## Uruchamianie
