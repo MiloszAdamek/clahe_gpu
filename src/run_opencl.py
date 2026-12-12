@@ -106,6 +106,7 @@ def main() -> None:
         return
 
     img = cv2.imread(str(args.image), cv2.IMREAD_GRAYSCALE)
+    #cv2.imwrite("oryginal_grayscale.png", img)
     if img is None:
         raise FileNotFoundError(f"Nie mozna wczytac obrazu: {args.image}")
 
