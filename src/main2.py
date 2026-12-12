@@ -70,5 +70,11 @@ for ax, image, title in zip(axes, images, titles):
     ax.set_title(title)
     ax.axis("off")
 
+
+cv2.imwrite("result_tiles.tif", result_tiles)
+cv2.imwrite("result_sliding.tif", result_sliding)
+
 plt.tight_layout()
 plt.show()
+
+
