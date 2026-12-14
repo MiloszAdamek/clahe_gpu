@@ -6,7 +6,7 @@
 
 
 
-#pragma OPENCL EXTENSION cl_khr_fp64 : enable
+// #pragma OPENCL EXTENSION cl_khr_fp64 : enable
 #pragma OPENCL FP_CONTRACT OFF
 
 
@@ -36,15 +36,15 @@ __kernel void clahe_interp(
     const int intensity = (int)img[idx];
 
     // 2. Pozycja piksela wzgledem srodkow kafelkow
-    const double fx = (double)x / (double)tile_w - 0.5;
-    const double fy = (double)y / (double)tile_h - 0.5;
+    const float fx = (float)x / (float)tile_w - 0.5f;
+    const float fy = (float)y / (float)tile_h - 0.5f;
 
     const int ix = (int)floor(fx);
     const int iy = (int)floor(fy);
 
     // Wagi interpolacji
-    const double xa = fx - (double)ix;
-    const double ya = fy - (double)iy;
+    const float xa = fx - (float)ix;
+    const float ya = fy - (float)iy;
 
     // 3. Indeksy czterech sasiednich kafelkow
     // clamp obsluguje rowniez brzegi i rogi obrazu
@@ -55,27 +55,27 @@ __kernel void clahe_interp(
 
     // 4. Pobranie czterech wartosci LUT
     // Kazda odpowiada oryginalnej jasnosci piksela
-    const double a = (double)luts[
+    const float a = (float)luts[
         (y1 * tile_x + x1) * BINS + intensity
     ];
 
-    const double b = (double)luts[
+    const float b = (float)luts[
         (y1 * tile_x + x2) * BINS + intensity
     ];
 
-    const double c = (double)luts[
+    const float c = (float)luts[
         (y2 * tile_x + x1) * BINS + intensity
     ];
 
-    const double d = (double)luts[
+    const float d = (float)luts[
         (y2 * tile_x + x2) * BINS + intensity
     ];
 
     // 5. Interpolacja dwuliniowa
     // Najpierw poziomo, nastepnie pionowo
-    const double top = a + xa * (b - a);
-    const double bot = c + xa * (d - c);
-    const double result = top + ya * (bot - top);
+    const float top = a + xa * (b - a);
+    const float bot = c + xa * (d - c);
+    const float result = top + ya * (bot - top);
 
     // 6. Zaokraglenie i zapis nowej jasnosci
     out[idx] = convert_uchar_sat_rte(result);
